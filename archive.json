@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-19T04:38:34.978257+00:00",
+  "timestamp": "2026-11-22T03:37:15.510415+00:00",
   "repo": "britram/443-is-enough",
   "labels": [
     {
@@ -49,7 +49,48 @@
       "color": "ffffff"
     }
   ],
-  "issues": [],
+  "issues": [
+    {
+      "number": 2,
+      "id": "I_kwDOSj_fV88AAAABhHb41A",
+      "title": "Address the limitations in Section 2.1 of BCP56",
+      "url": "https://github.com/britram/443-is-enough/issues/2",
+      "state": "CLOSED",
+      "author": "gloinul",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "In the context of MOQT discussion we did realize that BCP 56 in Section 2.1 has the following statement:\n\n`[2.1. ](https://www.rfc-editor.org/info/rfc9205/#section-2.1)[Non-HTTP Protocols](https://www.rfc-editor.org/info/rfc9205/#name-non-http-protocols)\n\nAn application can rely upon HTTP without meeting the criteria for using it as defined above. For example, an application might wish to avoid re-specifying parts of the message format but might change other aspects of the protocol's operation, or it might want to use application-specific methods.\n\nDoing so permits more freedom to modify protocol operations, but at least a portion of the benefits outlined in [Section 3](https://www.rfc-editor.org/info/rfc9205/#overview) are lost as most HTTP implementations won't be easily adaptable to these changes. The benefit of mindshare will also be lost.\n\nSuch specifications MUST NOT use HTTP's URI schemes, transport ports, ALPN protocol IDs, or IANA registries; rather, they are encouraged to establish their own.`\n\nThus, if you don't have HTTP on top of your transport protocol (TCP/QUIC+UDP) you do need to request a port. \n\n",
+      "createdAt": "2026-11-20T18:28:38Z",
+      "updatedAt": "2026-11-20T23:04:08Z",
+      "closedAt": "2026-11-20T23:04:08Z",
+      "comments": []
+    },
+    {
+      "number": 3,
+      "id": "I_kwDOSj_fV88AAAABhHgJ3A",
+      "title": "Protocols that jump immediately to webtransport (or websocket)?",
+      "url": "https://github.com/britram/443-is-enough/issues/3",
+      "state": "CLOSED",
+      "author": "JonathanLennox",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "It might be worthwhile to have a discussion of protocols that jump immediately to a webtransport (or websocket) session, and are just using HTTP as a routing substrate. Should those be considered HTTP-enough for 443?\n\nI don't have a preferred answer for this, I'm just confused about it and so want someone who knows better to give me an answer.",
+      "createdAt": "2026-11-20T18:33:32Z",
+      "updatedAt": "2026-11-20T23:04:08Z",
+      "closedAt": "2026-11-20T23:04:08Z",
+      "comments": [
+        {
+          "author": "britram",
+          "authorAssociation": "OWNER",
+          "body": "i've made an attempt in #4. ",
+          "createdAt": "2026-11-20T20:10:56Z",
+          "updatedAt": "2026-11-20T20:10:56Z"
+        }
+      ]
+    }
+  ],
   "pulls": [
     {
       "number": 1,
@@ -75,6 +116,70 @@
       "mergedBy": "britram",
       "mergeCommit": {
         "oid": "7303f7f4a025875675b94dc650c06589bc5baee0"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 4,
+      "id": "PR_kwDOSj_fV88AAAABQwdLwg",
+      "title": "Addressing IETF 127 TSVWG comments",
+      "url": "https://github.com/britram/443-is-enough/pull/4",
+      "state": "MERGED",
+      "author": "britram",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Addresses the issues filed after the IETF 127 TSVWG presentation.\n\n**#2 (RFC 9205 Section 2.1).** RFC 9205 Section 2 counts using port 443 as using HTTP, and Section 2.1 directs protocols that rely on HTTP without being HTTP to establish their own ports. The draft previously said that native-QUIC protocols should generally share port 443 via ALPN rather than request a port, which contradicted its normative reference. This PR:\n\n- ties the curl test to RFC 9205's scope;\n- states that ALPN demultiplexing on port 443 is not a reason to deny a port to a protocol that otherwise qualifies;\n- treats protocols that run both over HTTP and natively over QUIC as two cases;\n- limits the role of ALPN in Section 2 to selecting among HTTP versions.\n\n**#3 (WebSocket and WebTransport).** Adds a case for protocols carried within WebSocket or WebTransport sessions. These belong on port 443: the session is set up by an HTTP request, the carried protocol is application content for the purposes of the distinctness test, and it is named by WebSocket subprotocol name or WebTransport application protocol negotiation rather than by port.\n\nThe \"further cases\" paragraphs in Section 3 are restructured as a list.\n\nCloses #2\nCloses #3\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-20T20:04:22Z",
+      "updatedAt": "2026-11-20T23:04:07Z",
+      "baseRepository": "britram/443-is-enough",
+      "baseRefName": "main",
+      "baseRefOid": "35445c5164a540e092c80500954accf6067f4fea",
+      "headRepository": "britram/443-is-enough",
+      "headRefName": "ietf127-tsvwg-comments",
+      "headRefOid": "c849f38924c3809249fcc0c753584a783dd8070a",
+      "closedAt": "2026-11-20T23:04:07Z",
+      "mergedAt": "2026-11-20T23:04:07Z",
+      "mergedBy": "britram",
+      "mergeCommit": {
+        "oid": "49797fe2c1975fa09a6e803d6c127bb98a2d89bd"
+      },
+      "comments": [
+        {
+          "author": "britram",
+          "authorAssociation": "OWNER",
+          "body": "this PR now also addresses Lorenzo's comment at the mic re: 443 working better with firewall ambience (no associated issue)",
+          "createdAt": "2026-11-20T22:08:44Z",
+          "updatedAt": "2026-11-20T22:08:44Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 5,
+      "id": "PR_kwDOSj_fV88AAAABQydwIg",
+      "title": "Lorenzo comment and acks",
+      "url": "https://github.com/britram/443-is-enough/pull/5",
+      "state": "MERGED",
+      "author": "britram",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up to #4. These changes were meant for #4 but were not in its last commit (c849f38), so #4 merged without them.\n\n- Section 2: adds Lorenzo Colitti's comment from the mic at IETF 127. Ambient firewall rules in enterprise and public access networks make HTTP applications on ports 80 and 443 less likely to see connectivity problems than applications on bespoke ports.\n- Acknowledgments: adds Magnus Westerlund, Jonathan Lennox, and Lorenzo Colitti.\n\n\ud83e\udd16 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "createdAt": "2026-11-20T23:13:16Z",
+      "updatedAt": "2026-11-20T23:16:39Z",
+      "baseRepository": "britram/443-is-enough",
+      "baseRefName": "main",
+      "baseRefOid": "49797fe2c1975fa09a6e803d6c127bb98a2d89bd",
+      "headRepository": "britram/443-is-enough",
+      "headRefName": "lorenzo-comment-and-acks",
+      "headRefOid": "14d3bca066b53f5d28d5571dc635b24cefa676e7",
+      "closedAt": "2026-11-20T23:16:39Z",
+      "mergedAt": "2026-11-20T23:16:39Z",
+      "mergedBy": "britram",
+      "mergeCommit": {
+        "oid": "37232ae44bb46297f7a9f400b61ed7547a301cb9"
       },
       "comments": [],
       "reviews": []
