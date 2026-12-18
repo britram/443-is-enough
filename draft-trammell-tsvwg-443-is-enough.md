@@ -91,6 +91,9 @@ ubiquitous TLS, SNI, ALPN, and user-space demultiplexing—have resolved the
 practical cohabitation and access control issues that have previously motivated
 requests for dedicated port assignments.
 
+This document is informational and contains no normative assertions; it provides
+non-binding guidance only.
+
 # HTTP as an Application Transport Substrate
 
 HTTP has evolved since its origins as the basis of the World Wide Web. HTTP/2
@@ -149,12 +152,14 @@ schema, or authentication scheme does not constitute wire-level distinctness;
 these are application-layer conventions carried within HTTP, not independent
 protocols.
 
-This test tracks the scope of {{RFC9205}}: an application that uses HTTP's
-ports, URI schemes, or ALPN identifiers is using HTTP, and must meet all of
-HTTP's requirements. An application that passes the test does. One that relies
-on HTTP but changes its operation, for example with application-specific
-methods, does not; {{RFC9205}} directs it to establish its own port, and it may
-merit an assignment. Examples that might warrant an assignment include:
+This test tracks the scope of {{RFC9205}} Section 2, under which an application
+that uses HTTP's ports, URI schemes, or ALPN identifiers is using HTTP, with all
+of the requirements of the HTTP protocol suite in force. An application that
+interoperates with an unmodified HTTP client falls within that scope. One that
+relies on HTTP but changes its operation, for example with application-specific
+methods, does not; {{RFC9205}} Section 2.1 directs it to establish its own port,
+and it might merit an assignment. Examples that might warrant an assignment
+include:
 
 -   a REST API running over the same TLS connection as a protocol with a
     different wire format, using a protocol-specific multiplexing scheme; or
@@ -197,23 +202,23 @@ Further cases illustrate the boundary between "warrants an assignment" and not:
     native variant is evaluated on its own merits.
 
 -   A protocol whose UDP component warrants its own port, but which uses an
-    HTTP-based REST API for control, management, or bootstrap, should weigh
-    using the corresponding TCP port for the control plane against the
+    HTTP-based REST API for control, management, or bootstrap, will need to
+    weigh using the corresponding TCP port for the control plane against the
     advantages of standard web ports.
 
 # Application Naming Beyond Port Numbers
 
-A service built on these substrates may be identified in more than one IANA
+A service built on these substrates can be identified in more than one IANA
 registry: a service name in the Service Name and Transport Protocol Port Number
 Registry (used, for example, in DNS SRV records {{RFC2782}}); an ALPN protocol
 identifier in the TLS Application-Layer Protocol Negotiation (ALPN) Protocol IDs
 registry {{RFC7301}}; and an underscored node name in the Underscored and
 Globally Scoped DNS Node Names registry {{RFC8552}}. These registries evolved
-independently and are not coordinated. A single service may require entries in
+independently and are not coordinated. A single service can require entries in
 several of them, with no guarantee that a chosen name is available or consistent
 across all three. Rationalizing these namespaces is out of scope for this
 document; the point here is that a port assignment is only one of several forms
-of registration a service may need, and often not the one most relevant to how
+of registration a service might need, and often not the one most relevant to how
 the service is actually selected on the wire.
 
 # Security Considerations
