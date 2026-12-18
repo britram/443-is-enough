@@ -53,23 +53,27 @@ informative:
 
 --- abstract
 
-{{RFC7605}} provides guidance on the use of port numbers and the criteria for
-new port assignments, including a test for whether a proposed service is
-distinct from an existing service. It gives the example that "an automated
-system that happens to use HTTP framing -- but is not primarily accessed by a
-browser -- might be a new service." It also might not. This document clarifies
-the application of the distinct-protocol test in {{RFC7605}} Section 7.1 to
-services built on HTTP as a substrate, in light of HTTP's evolution since its
-publication, and provides guidance to applicants and reviewers on when an
-HTTP-based service qualifies for a new port assignment and when it does not.
+{{RFC7605}} provides recommendations to designers of application and service
+protocols on how to use the transport protocol port number space and when to
+request a port assignment from IANA, including a test in Section 7.1 for whether
+a proposed service is distinct from an existing service. It gives the example
+that "an automated system that happens to use HTTP framing -- but is not
+primarily accessed by a browser -- might be a new service." It also might not.
+This document complements (but does not update) {{RFC7605}} by clarifying how
+that distinctness test applies to services built on HTTP as a substrate in light
+of HTTP's evolution since its publication, providing guidance to protocol
+designers and prospective applicants on when an HTTP-based service can reuse
+HTTP's standard ports and when requesting a new port assignment might be
+warranted.
 
 --- middle
 
 # Introduction
 
-{{RFC7605}} provides guidance on when a new port assignment is warranted,
-including a distinctness test in Section 7.1: a new service merits an assignment
-only if an unmodified client of an existing service cannot interact with it.
+{{RFC7605}} provides guidance to application and service designers on when
+requesting a new port assignment is warranted, including a distinctness test in
+Section 7.1: a new service merits an assignment only if an unmodified client of
+an existing service cannot interact with it.
 
 In the decade since that document was published in 2015, HTTP has become an
 overwhelmingly popular de facto substrate for application protocol design -- a
@@ -83,13 +87,13 @@ has been some confusion about whether new protocols over HTTP are new protocols
 in the sense of "requiring a port assignment".
 
 This document clarifies how the {{RFC7605}} Section 7.1 distinctness test
-applies to HTTP-based services, and provides guidance to applicants and
-reviewers on when it is and is not satisfied. It does not replace {{RFC7605}},
-but rather updates its application to reflect the maturity of the HTTP
-ecosystem. Specifically, it addresses how modern deployment patterns—such as
-ubiquitous TLS, SNI, ALPN, and user-space demultiplexing—have resolved the
-practical cohabitation and access control issues that have previously motivated
-requests for dedicated port assignments.
+applies to HTTP-based services, providing guidance to protocol designers and
+prospective applicants on when reusing HTTP's standard ports is appropriate and
+when requesting a dedicated port assignment might be warranted. It complements
+{{RFC7605}}; it does not replace or update it. Specifically, it addresses how
+modern deployment patterns—such as ubiquitous TLS, SNI, ALPN, and user-space
+demultiplexing—have resolved the practical cohabitation and access control
+issues that have previously motivated requests for dedicated port assignments.
 
 This document is informational and contains no normative assertions; it provides
 non-binding guidance only.
@@ -139,10 +143,11 @@ fact, not HTTP; see {{distinctness}}.
 
 # Evaluating HTTP-Based Protocols for Distinctness {#distinctness}
 
-Section 7.1 of {{RFC7605}} establishes one useful test for whether a proposed
-service warrants a new port assignment: can an unmodified client of an existing
-service interact with the proposed service? Interoperability implies
-non-distinctness, and a non-distinct protocol does not merit a new assignment.
+Section 7.1 of {{RFC7605}} establishes one useful test for designers evaluating
+whether a proposed service warrants requesting a new port assignment: can an
+unmodified client of an existing service interact with the proposed service?
+Interoperability implies non-distinctness, and a non-distinct protocol does not
+merit a new assignment.
 
 For HTTP-based services, this test is easy to implement: can an unmodified
 generic HTTP client tool such as curl issue requests to and receive valid
@@ -158,8 +163,8 @@ of the requirements of the HTTP protocol suite in force. An application that
 interoperates with an unmodified HTTP client falls within that scope. One that
 relies on HTTP but changes its operation, for example with application-specific
 methods, does not; {{RFC9205}} Section 2.1 directs it to establish its own port,
-and it might merit an assignment. Examples that might warrant an assignment
-include:
+and requesting an assignment might be warranted. Examples that might warrant an
+assignment include:
 
 -   a REST API running over the same TLS connection as a protocol with a
     different wire format, using a protocol-specific multiplexing scheme; or
@@ -179,10 +184,11 @@ Further cases illustrate the boundary between "warrants an assignment" and not:
     within HTTP on standard web ports.
 
 -   ALPN makes it technically possible for such a protocol to share port 443
-    with HTTP. However, {{RFC9205}} treats an application on port 443 as using
-    HTTP, which such a protocol is not. That a protocol could be demultiplexed
-    by ALPN on port 443 is not a reason to deny it a port for which it
-    otherwise qualifies under {{RFC7605}}.
+    with HTTP. However, {{RFC9205}} Section 2 treats an application on port 443
+    as using HTTP, which such a protocol is not. Consequently, the technical
+    feasibility of ALPN demultiplexing on port 443 does not eliminate the
+    rationale for requesting a dedicated port when a non-HTTP protocol otherwise
+    warrants one under {{RFC7605}}.
 
 -   A protocol carried within a WebSocket {{RFC6455}} or WebTransport
     {{I-D.ietf-webtrans-http3}} session uses HTTP only to set up the session,
@@ -198,13 +204,14 @@ Further cases illustrate the boundary between "warrants an assignment" and not:
 
 -   A protocol defined both over HTTP and natively over QUIC, such as a media
     delivery protocol that can run either over WebTransport or directly over
-    QUIC, is two cases: the variant over HTTP uses port 443, as above, and the
-    native variant is evaluated on its own merits.
+    QUIC, is two cases: the variant over HTTP uses port 443, as above, and
+    whether the native variant warrants requesting a port assignment is
+    considered on its own merits.
 
--   A protocol whose UDP component warrants its own port, but which uses an
-    HTTP-based REST API for control, management, or bootstrap, will need to
-    weigh using the corresponding TCP port for the control plane against the
-    advantages of standard web ports.
+-   For a protocol whose UDP component warrants its own port, but which uses an
+    HTTP-based REST API for control, management, or bootstrap, designers will
+    need to weigh using the corresponding TCP port for the control plane against
+    the advantages of standard web ports.
 
 # Application Naming Beyond Port Numbers
 
@@ -223,23 +230,23 @@ the service is actually selected on the wire.
 
 # Security Considerations
 
-The intended effect of the guidance given by this document is effectively to
-reduce port assignments for HTTP-based services, directing these services to use
-port 443 rather than dedicated port assignments. This has implications for
-overall network security: traffic from non-Web HTTP applications running on port
-443 is less distinguishable from other traffic in the face of metadata
-examination. TLS deployment is more likely to be properly configured when
-services share the standard HTTPS port and its associated certificate management
-infrastructure, and network operators can apply consistent security policy
-across all services on that port. {{RFC9205}} Section 4.4.3 notes that deploying
-an HTTP-based application on a non-default port carries privacy implications
-because the protocol becomes distinguishable from other traffic; the guidance in
-this document is consistent with minimizing that distinguishability.
+The intended effect of the guidance in this document is to discourage
+unnecessary requests for dedicated port assignments for HTTP-based services,
+encouraging designers to use port 443 rather than seeking dedicated ports. This
+has implications for overall network security: traffic from non-Web HTTP
+applications running on port 443 is less distinguishable from other traffic in
+the face of metadata examination. TLS deployment is more likely to be properly
+configured when services share the standard HTTPS port and its associated
+certificate management infrastructure, and network operators can apply
+consistent security policy across all services on that port. {{RFC9205}} Section
+4.4.3 notes that deploying an HTTP-based application on a non-default port
+carries privacy implications because the protocol becomes distinguishable from
+other traffic; the guidance in this document is consistent with minimizing that
+distinguishability.
 
 # IANA Considerations
 
-This document has no IANA actions. It is intended as guidance for IANA Transport
-Port Expert Reviewers.
+This document has no IANA actions.
 
 --- back
 
