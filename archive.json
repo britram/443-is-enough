@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-22T03:37:15.510415+00:00",
+  "timestamp": "2026-12-20T02:29:44.296169+00:00",
   "repo": "britram/443-is-enough",
   "labels": [
     {
@@ -181,6 +181,58 @@
       "mergeCommit": {
         "oid": "37232ae44bb46297f7a9f400b61ed7547a301cb9"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 6,
+      "id": "PR_kwDOSj_fV88AAAABX_a-Ig",
+      "title": "Avoid BCP 14 keywords and clarify non-normative status",
+      "url": "https://github.com/britram/443-is-enough/pull/6",
+      "state": "OPEN",
+      "author": "britram",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Clarifty that this document contains no normative assertions (noting lowercase 'must' and 'should' in the text), per a comment from Joe Touch:\r\n\r\n- Add an explicit statement in the Introduction that the document is informational and contains no normative assertions.\r\n- Surgically rephrase all remaining lowercase BCP 14 keywords ('must', 'should', and 'may') across Sections 3 and 4, attributing the HTTP compliance requirement directly to RFC 9205 Section 2.\r\n\r\nPart 1 of 2 (stacked PRs addressing Joe Touch's review).",
+      "createdAt": "2026-12-18T10:07:51Z",
+      "updatedAt": "2026-12-18T10:16:02Z",
+      "baseRepository": "britram/443-is-enough",
+      "baseRefName": "main",
+      "baseRefOid": "37232ae44bb46297f7a9f400b61ed7547a301cb9",
+      "headRepository": "britram/443-is-enough",
+      "headRefName": "avoid-2119-language",
+      "headRefOid": "643a89a5628e142dc54883fcd657126d8874d29b",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 7,
+      "id": "PR_kwDOSj_fV88AAAABX_bbQA",
+      "title": "Reframe guidance for protocol designers and applicants",
+      "url": "https://github.com/britram/443-is-enough/pull/7",
+      "state": "OPEN",
+      "author": "britram",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Addresses comment from Joe Touch recommending alignment with RFC 7605's framing as guidance to protocol designers and users rather than IANA port reviewers.\r\n\r\nStacked on #6 (`avoid-2119-language`).\r\n\r\nChanges:\r\n- Reframe Abstract, Introduction, Section 3, and Security Considerations around protocol designers and prospective applicants, removing all mentions of port reviewers and reviewer-facing phrasing (e.g. 'not a reason to deny').\r\n- Clarify that this document complements RFC 7605 and does not replace or update it.\r\n- Simplify IANA Considerations to 'This document has no IANA actions.'\r\n\r\nPart 2 of 2 (stacked PRs addressing Joe Touch's review; retarget base to `main` or let GitHub auto-retarget after #6 merges).",
+      "createdAt": "2026-12-18T10:08:20Z",
+      "updatedAt": "2026-12-18T10:15:13Z",
+      "baseRepository": "britram/443-is-enough",
+      "baseRefName": "avoid-2119-language",
+      "baseRefOid": "643a89a5628e142dc54883fcd657126d8874d29b",
+      "headRepository": "britram/443-is-enough",
+      "headRefName": "clarify-designer-audience",
+      "headRefOid": "8bb30a99ea96e7f1bd8fd5b1e6f0159e36dcc078",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
